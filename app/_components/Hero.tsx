@@ -47,7 +47,7 @@ const Hero = () => {
       {/* Header & description  */}
       <h2 className="uppercase font-bold text-6xl">What should we design?</h2>
       <p className="mt-2 text-xl text-gray-500">
-        Generate Edit and Explore design with AI, Export your code as well
+        Generate, Edit and Explore design with AI. Export your code as well
       </p>
 
       {/* input box  */}
