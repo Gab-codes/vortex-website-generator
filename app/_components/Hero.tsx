@@ -45,8 +45,10 @@ const Hero = () => {
   return (
     <div className="flex flex-col items-center justify-center h-screen">
       {/* Header & description  */}
-      <h2 className="uppercase font-bold text-6xl">What should we design?</h2>
-      <p className="mt-2 text-xl text-gray-500">
+      <h2 className="uppercase font-bold text-5xl 2xl:text-6xl">
+        What should we design?
+      </h2>
+      <p className="mt-2 text-lg 2xl:text-xl text-gray-500">
         Generate, Edit and Explore design with AI. Export your code as well
       </p>
 
