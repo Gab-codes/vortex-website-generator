@@ -2,7 +2,7 @@
 import { useUser } from "@clerk/nextjs";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { UserDetailContext } from "./context/UserDetailContext";
+import { UserDetailContext } from "@/context/UserDetailContext";
 
 const Provider = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   const { user } = useUser();

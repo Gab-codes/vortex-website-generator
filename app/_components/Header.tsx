@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { SignInButton } from "@clerk/nextjs";
+import { currentUser } from "@clerk/nextjs/server";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 
 const menuOptions = [
@@ -9,7 +11,8 @@ const menuOptions = [
   { name: "Contact Us", path: "/contact-us" },
 ];
 
-const Header = () => {
+const Header = async () => {
+  const user = await currentUser();
   return (
     <div className="flex items-center justify-between p-4 shadow">
       {/* logo */}
@@ -29,11 +32,19 @@ const Header = () => {
 
       {/* Get started */}
       <div>
-        <SignInButton mode="modal" forceRedirectUrl={"/workspace"}>
-          <Button>
-            Get Started <ArrowRight />
-          </Button>
-        </SignInButton>
+        {!user ? (
+          <SignInButton mode="modal" forceRedirectUrl={"/workspace"}>
+            <Button>
+              Get Started <ArrowRight />
+            </Button>
+          </SignInButton>
+        ) : (
+          <Link href="/workspace">
+            <Button>
+              Go To Workspace <ArrowRight />
+            </Button>
+          </Link>
+        )}
       </div>
     </div>
   );
