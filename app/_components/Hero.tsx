@@ -1,46 +1,61 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { SignInButton } from "@clerk/nextjs";
-import {
-  ArrowUp,
-  HomeIcon,
-  ImagePlus,
-  Key,
-  LayoutDashboard,
-  User,
-} from "lucide-react";
-import { useState } from "react";
+import { suggestions } from "@/lib/constant";
+import { SignInButton, useUser } from "@clerk/nextjs";
+import axios from "axios";
+import { ArrowUp, ImagePlus, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { v4 as uuidv4 } from "uuid";
 
-const suggestions = [
-  {
-    label: "Dashboard",
-    prompt:
-      "Create an analytics dashboard to track customers and revenue data for a SaaS company.",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Sign Up Form",
-    prompt:
-      "Create a modern sign up form with email/password fields, Google and Facebook login options, and terms checkbox",
-    icon: Key,
-  },
-  {
-    label: "Hero",
-    prompt:
-      "Create a modern header and centered hero section for a productivity SaaS. Include a badge for feature announcement, a little subtle gradient effect, subtitle, CTA, small social proof and an image",
-    icon: HomeIcon,
-  },
-  {
-    label: "User Profile Card",
-    prompt:
-      "Create a modern user profile card with a profile picture, name, job title, location, and social links. The card should be responsive and look good on mobile and desktop",
-    icon: User,
-  },
-];
+const generateRandomFrameNumber = () => {
+  const number = Math.floor(Math.random() * 10000);
+  return number;
+};
 
 const Hero = () => {
   const [userInput, setUserInput] = useState("");
+  const { user } = useUser();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const createNewProject = async () => {
+    const projectId = uuidv4();
+    const frameId = generateRandomFrameNumber();
+    const messages = [
+      {
+        role: "user",
+        content: userInput,
+      },
+    ];
+
+    try {
+      const result = await axios.post("/api/projects", {
+        projectId,
+        frameId,
+        messages,
+      });
+
+      console.log(result.data);
+      toast.success("Project created successfully");
+
+      // navigate to playground
+      router.push(`/playground/${projectId}?frameId=${frameId}`);
+    } catch (error) {
+      toast.error("Internal server error");
+      console.error(error);
+    }
+  };
+
+  const handleSubmit = () => {
+    if (!userInput || isPending) return;
+
+    startTransition(async () => {
+      await createNewProject();
+    });
+  };
 
   return (
     <div className="flex flex-col items-center justify-center h-screen">
@@ -65,11 +80,17 @@ const Hero = () => {
             <ImagePlus />
           </Button>
 
-          <SignInButton mode="modal" forceRedirectUrl={"/workspace"}>
-            <Button disabled={!userInput}>
-              <ArrowUp />
+          {!user ? (
+            <SignInButton mode="modal" forceRedirectUrl={"/workspace"}>
+              <Button disabled={!userInput}>
+                <ArrowUp />
+              </Button>
+            </SignInButton>
+          ) : (
+            <Button disabled={!userInput || isPending} onClick={handleSubmit}>
+              {isPending ? <Loader2 className="animate-spin" /> : <ArrowUp />}
             </Button>
-          </SignInButton>
+          )}
         </div>
       </div>
 
