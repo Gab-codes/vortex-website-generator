@@ -15,7 +15,6 @@ const Provider = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   const createNewUser = async () => {
     //if user exists
     const result = await axios.post("/api/users", {});
-    console.log(result);
     setUserDetail(result.data?.user);
   };
 
