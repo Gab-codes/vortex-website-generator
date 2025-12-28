@@ -45,15 +45,15 @@ const Hero = () => {
   return (
     <div className="flex flex-col items-center justify-center h-screen">
       {/* Header & description  */}
-      <h2 className="uppercase font-bold text-5xl 2xl:text-6xl">
+      <h2 className="uppercase text-center font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl 2xl:text-6xl">
         What should we design?
       </h2>
-      <p className="mt-2 text-lg 2xl:text-xl text-gray-500">
+      <p className="mt-2 text-center text-sm sm:text-lg 2xl:text-xl text-gray-500">
         Generate, Edit and Explore design with AI. Export your code as well
       </p>
 
       {/* input box  */}
-      <div className="w-full max-w-2xl p-5 border mt-5 rounded-2xl">
+      <div className="w-full max-w-md md:max-w-xl xl:max-w-2xl p-5 border mt-5 rounded-2xl">
         <textarea
           placeholder="Describe your page design"
           value={userInput}
@@ -74,7 +74,7 @@ const Hero = () => {
       </div>
 
       {/* suggestion list  */}
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-4 flex flex-wrap justify-center items-center gap-3">
         {suggestions.map((suggestion, index) => (
           <Button
             key={index}
