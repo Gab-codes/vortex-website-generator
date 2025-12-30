@@ -26,6 +26,7 @@ export async function POST(req: NextRequest) {
       .values({
         chatMessage: messages,
         createdBy: user?.primaryEmailAddress?.emailAddress,
+        frameId,
       })
       .returning();
 

@@ -7,9 +7,10 @@ import React, { useState } from "react";
 type Props = {
   onSend: (input: string) => void;
   messages: Messages[];
+  loading: boolean;
 };
 
-const ChatSection = ({ messages, onSend }: Props) => {
+const ChatSection = ({ messages, onSend, loading }: Props) => {
   const [input, setInput] = useState("");
 
   const handleSend = () => {
@@ -26,9 +27,9 @@ const ChatSection = ({ messages, onSend }: Props) => {
         {messages?.length === 0 ? (
           <p className="text-center text-gray-400">No messages found</p>
         ) : (
-          messages?.map((message) => (
+          messages?.map((message, index) => (
             <div
-              key={message?.content}
+              key={index}
               className={`flex ${
                 message?.role === "user" ? "justify-end" : "justify-start"
               }`}
@@ -45,6 +46,12 @@ const ChatSection = ({ messages, onSend }: Props) => {
             </div>
           ))
         )}
+        {loading && (
+          <div className="flex justify-center items-center p-4">
+            <div className="animate-spin rounded-full size-8 border-t-2 border-b-2 border-zinc-800"></div>
+            <span className="ml-2 text-zinc-800">Thinking...</span>
+          </div>
+        )}
       </div>
 
       {/* footer input  */}
@@ -55,7 +62,7 @@ const ChatSection = ({ messages, onSend }: Props) => {
           onChange={(e) => setInput(e.target.value)}
           value={input}
         />
-        <Button>
+        <Button onClick={handleSend}>
           <ArrowUp />
         </Button>
       </div>
