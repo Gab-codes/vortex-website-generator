@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import WebPageTools from "./WebPageTools";
 import { cn } from "@/lib/utils";
 import { HTML_CODE } from "@/lib/constant";
+import ElementSettings from "./ElementSettings";
 type Props = {
   generatedCode: string;
 };
@@ -107,19 +108,24 @@ function WebsiteDesign({ generatedCode }: Props) {
   }, [generatedCode]);
 
   return (
-    <div className="p-4 w-full flex items-center flex-col">
-      <iframe
-        ref={iframeRef}
-        className={cn(
-          selectedScreenSize === "web" ? "w-full" : "w-[400px]",
-          "h-[500px] 2xl:h-[600px] border-2 rounded-xl"
-        )}
-        sandbox="allow-scripts allow-same-origin"
-      />
+    <div className="flex gap-2 w-full">
+      <div className="p-4 w-full flex items-center flex-col">
+        <iframe
+          ref={iframeRef}
+          className={cn(
+            selectedScreenSize === "web" ? "w-full" : "w-[400px]",
+            "h-[500px] 2xl:h-[600px] border-2 rounded-xl"
+          )}
+          sandbox="allow-scripts allow-same-origin"
+        />
 
-      <WebPageTools
-        {...{ selectedScreenSize, setSelectedScreenSize, generatedCode }}
-      />
+        <WebPageTools
+          {...{ selectedScreenSize, setSelectedScreenSize, generatedCode }}
+        />
+      </div>
+
+      {/* settings section  */}
+      <ElementSettings />
     </div>
   );
 }

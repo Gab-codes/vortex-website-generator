@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import PlaygroundHeader from "../_components/PlaygroundHeader";
 import ChatSection from "../_components/ChatSection";
 import WebsiteDesign from "../_components/WebsiteDesign";
-import ElementSettings from "../_components/ElementSettings";
 import { useParams, useSearchParams } from "next/navigation";
 import axios from "axios";
 import { PROMPT } from "@/lib/constant";
@@ -132,9 +131,6 @@ const PlayGround = () => {
 
         {/* website desgin  */}
         <WebsiteDesign generatedCode={generatedCode?.replace("```html", "")} />
-
-        {/* settings section  */}
-        {/* <ElementSettings /> */}
       </div>
     </div>
   );
