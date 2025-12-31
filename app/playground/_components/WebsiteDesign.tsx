@@ -10,6 +10,9 @@ type Props = {
 function WebsiteDesign({ generatedCode }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [selectedScreenSize, setSelectedScreenSize] = useState("web");
+  const [selectedElement, setSelectedElement] = useState<HTMLElement | null>(
+    null
+  );
 
   // Initialize iframe shell once
 
@@ -59,6 +62,7 @@ function WebsiteDesign({ generatedCode }: Props) {
       selectedEl.setAttribute("contenteditable", "true");
       selectedEl.focus();
       console.log("Selected element:", selectedEl);
+      setSelectedElement(selectedEl);
     };
 
     const handleBlur = () => {
@@ -125,7 +129,9 @@ function WebsiteDesign({ generatedCode }: Props) {
       </div>
 
       {/* settings section  */}
-      <ElementSettings />
+      <ElementSettings
+        {...{ selectedElement, clearSelection: () => setSelectedElement(null) }}
+      />
     </div>
   );
 }
