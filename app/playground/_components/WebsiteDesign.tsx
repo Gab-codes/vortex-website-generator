@@ -3,6 +3,7 @@ import WebPageTools from "./WebPageTools";
 import { cn } from "@/lib/utils";
 import { HTML_CODE } from "@/lib/constant";
 import ElementSettings from "./ElementSettings";
+import ImageSettings from "./ImageSettings";
 type Props = {
   generatedCode: string;
 };
@@ -129,9 +130,17 @@ function WebsiteDesign({ generatedCode }: Props) {
       </div>
 
       {/* settings section  */}
-      <ElementSettings
-        {...{ selectedElement, clearSelection: () => setSelectedElement(null) }}
-      />
+      {selectedElement?.tagName === "IMG" ? (
+        //@ts-ignore
+        <ImageSettings selectedEl={selectedElement} />
+      ) : selectedElement ? (
+        <ElementSettings
+          {...{
+            selectedElement,
+            clearSelection: () => setSelectedElement(null),
+          }}
+        />
+      ) : null}
     </div>
   );
 }
