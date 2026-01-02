@@ -6,6 +6,8 @@ import {
   Expand,
   Image as ImageUpscale,
   ImageMinus,
+  Loader,
+  Images,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,19 +24,39 @@ type Props = {
 };
 
 const transformOptions = [
-  { label: "Smart Crop", value: "smartcrop", icon: <Crop /> },
-  { label: "Resize", value: "resize", icon: <Expand /> },
-  { label: "Upscale", value: "upscale", icon: <ImageUpscale /> },
-  { label: "BG Remove", value: "bgremove", icon: <ImageMinus /> },
+  {
+    label: "Smart Crop",
+    value: "smartcrop",
+    icon: <Crop />,
+    transformation: "fo-auto",
+  },
+  {
+    label: "Drop shadow",
+    value: "dropshadow",
+    icon: <Images />,
+    transformation: "e-dropshadow",
+  },
+  {
+    label: "Upscale",
+    value: "upscale",
+    icon: <ImageUpscale />,
+    transformation: "e-upscale",
+  },
+  {
+    label: "BG Remove",
+    value: "bgremove",
+    icon: <ImageMinus />,
+    transformation: "e-bgremove",
+  },
 ];
 
-let imagekit = new ImageKit({
-  publicKey: "your_public_api_key",
-  privateKey: "your_private_api_key",
-  urlEndpoint: "https://ik.imagekit.io/your_imagekit_id/",
+const imagekit = new ImageKit({
+  publicKey: process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY!,
+  privateKey: process.env.NEXT_PUBLIC_IMAGEKIT_PRIVATE_KEY!,
+  urlEndpoint: process.env.NEXT_PUBLIC_IMAGEKIT_URL!,
 });
 
-function ImageSettingSection({ selectedEl }: Props) {
+function ImageSettings({ selectedEl }: Props) {
   const [altText, setAltText] = useState(selectedEl.alt || "");
   const [width, setWidth] = useState<number>(selectedEl.width || 300);
   const [height, setHeight] = useState<number>(selectedEl.height || 200);
@@ -44,6 +66,9 @@ function ImageSettingSection({ selectedEl }: Props) {
   const [preview, setPreview] = useState(selectedEl.src || "");
   const [activeTransforms, setActiveTransforms] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+
+  const [loading, setLoading] = useState(false);
 
   // Toggle transform
   const toggleTransform = (value: string) => {
@@ -55,6 +80,7 @@ function ImageSettingSection({ selectedEl }: Props) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setSelectedImage(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreview(reader.result as string);
@@ -63,8 +89,46 @@ function ImageSettingSection({ selectedEl }: Props) {
     }
   };
 
+  const saveUploadedFile = async () => {
+    setLoading(true);
+    if (selectedImage) {
+      const imageRef = await imagekit.upload({
+        //@ts-ignore
+        file: selectedImage,
+        fileName: Date.now() + ".png",
+        isPublished: true,
+      });
+
+      console.log(imageRef);
+      //@ts-ignore
+      selectedEl.setAttribute("src", imageRef?.url + "?tr=");
+      setLoading(false);
+    }
+  };
+
   const openFileDialog = () => {
     fileInputRef.current?.click();
+  };
+
+  const generateAiImage = () => {
+    setLoading(true);
+    const url = `https://ik.imagekit.io/7ywthbsojd/ikmedia/ik-genimg-prompt-${altText}/${Date.now()}.png?tr=`;
+    setPreview(url);
+    selectedEl.setAttribute("src", url);
+  };
+
+  const applyTransformation = (trValue: string) => {
+    setLoading(true);
+
+    if (!preview.includes(trValue)) {
+      const url = preview + trValue + ",";
+      setPreview(url);
+      selectedEl.setAttribute("src", url);
+    } else {
+      const url = preview.replace(trValue, "");
+      setPreview(url);
+      selectedEl.setAttribute("src", url);
+    }
   };
 
   return (
@@ -80,6 +144,7 @@ function ImageSettingSection({ selectedEl }: Props) {
           alt={altText}
           className="max-h-40 object-contain border rounded cursor-pointer hover:opacity-80"
           onClick={openFileDialog}
+          onLoad={() => setLoading(false)}
         />
       </div>
 
@@ -97,8 +162,10 @@ function ImageSettingSection({ selectedEl }: Props) {
         type="button"
         variant="outline"
         className="w-full"
-        onClick={openFileDialog}
+        onClick={saveUploadedFile}
+        disabled={!selectedImage || loading}
       >
+        {loading && <Loader className="animate-spin" />}
         Upload Image
       </Button>
 
@@ -114,7 +181,10 @@ function ImageSettingSection({ selectedEl }: Props) {
         />
       </div>
 
-      <Button className="w-full">Generate AI Image</Button>
+      <Button className="w-full" onClick={generateAiImage} disabled={loading}>
+        {loading && <Loader className="animate-spin" />}
+        Generate AI Image
+      </Button>
 
       {/* Transform Buttons */}
       <div>
@@ -128,9 +198,13 @@ function ImageSettingSection({ selectedEl }: Props) {
                   <TooltipTrigger asChild>
                     <Button
                       type="button"
-                      variant={applied ? "default" : "outline"}
+                      variant={
+                        preview.includes(opt.transformation)
+                          ? "default"
+                          : "outline"
+                      }
                       className="flex items-center justify-center p-2"
-                      onClick={() => toggleTransform(opt.value)}
+                      onClick={() => applyTransformation(opt.transformation)}
                     >
                       {opt.icon}
                     </Button>
@@ -184,4 +258,4 @@ function ImageSettingSection({ selectedEl }: Props) {
   );
 }
 
-export default ImageSettingSection;
+export default ImageSettings;
