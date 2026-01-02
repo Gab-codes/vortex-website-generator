@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import WebPageTools from "./WebPageTools";
 import { cn } from "@/lib/utils";
 import { HTML_CODE } from "@/lib/constant";
 import ElementSettings from "./ElementSettings";
 import ImageSettings from "./ImageSettings";
+import { OnSaveContext } from "@/context/OnSaveContext";
+import axios from "axios";
+import { toast } from "sonner";
+import { useParams, useSearchParams } from "next/navigation";
 type Props = {
   generatedCode: string;
 };
@@ -11,9 +15,13 @@ type Props = {
 function WebsiteDesign({ generatedCode }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [selectedScreenSize, setSelectedScreenSize] = useState("web");
+  const { onSaveData, setOnSaveData } = useContext(OnSaveContext);
   const [selectedElement, setSelectedElement] = useState<HTMLElement | null>(
     null
   );
+  const { projectId } = useParams();
+  const params = useSearchParams();
+  const frameId = params.get("frameId");
 
   // Initialize iframe shell once
 
@@ -111,6 +119,41 @@ function WebsiteDesign({ generatedCode }: Props) {
         .replaceAll("```", "")
         .replace("html", "") ?? "";
   }, [generatedCode]);
+
+  useEffect(() => {
+    onSaveData && onSaveCode();
+  }, [onSaveData]);
+
+  const onSaveCode = async () => {
+    if (iframeRef.current) {
+      try {
+        const iframeDoc =
+          iframeRef.current.contentDocument ||
+          iframeRef.current.contentWindow?.document;
+        if (iframeDoc) {
+          const cloneDoc = iframeDoc.documentElement.cloneNode(
+            true
+          ) as HTMLElement;
+          // remove all outlines
+          const AllElements = cloneDoc.querySelectorAll<HTMLElement>("*");
+          AllElements.forEach((el) => {
+            el.style.outline = "";
+            el.style.cursor = "";
+          });
+
+          const html = cloneDoc.outerHTML;
+          await axios.put("/api/frames", {
+            designCode: html,
+            frameId,
+            projectId,
+          });
+          toast.success("Changes Saved!");
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    }
+  };
 
   return (
     <div className="flex gap-2 w-full">
