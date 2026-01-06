@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserDetailContext } from "@/context/UserDetailContext";
-import { UserButton } from "@clerk/nextjs";
+import { useAuth, UserButton } from "@clerk/nextjs";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,10 +22,13 @@ export function AppSidebar() {
   const [projectList, setProjectList] = useState([]);
   const { userDetail } = useContext(UserDetailContext);
   const [loading, setLoading] = useState(false);
+  const { has } = useAuth();
 
   useEffect(() => {
     getProjectList();
   }, []);
+
+  const hasUnlimitedAccess = has && has({ plan: "unlimited" });
 
   const getProjectList = async () => {
     setLoading(true);
@@ -69,22 +72,30 @@ export function AppSidebar() {
                     </Link>
                   </div>
                 ))
-              : [1, 2, 3, 4, 5].map((item, index) => (
-                  <Skeleton className="w-full h-8 rounded-lg mt-2" />
+              : [1, 2, 3, 4, 5].map((_, index) => (
+                  <Skeleton
+                    key={index}
+                    className="w-full h-8 rounded-lg mt-2"
+                  />
                 ))}
           </div>
         </SidebarGroup>
         <SidebarGroup />
       </SidebarContent>
       <SidebarFooter className="p-2">
-        <div className="p-3 border rounded-xl space-y-3 bg-secondary">
-          <h2 className="flex justify-between items-center">
-            Remaining Credits{" "}
-            <span className="font-bold">{userDetail?.credits}</span>
-          </h2>
-          <Progress value={33} />
-          <Button className="w-full">Upgrade to unlimited</Button>
-        </div>
+        {/* check if user has unlimited access */}
+        {!hasUnlimitedAccess && (
+          <div className="p-3 border rounded-xl space-y-3 bg-secondary">
+            <h2 className="flex justify-between items-center">
+              Remaining Credits{" "}
+              <span className="font-bold">{userDetail?.credits}</span>
+            </h2>
+            <Progress value={(userDetail?.credits / 2) * 100} />
+            <Link href="/pricing" className="w-full">
+              <Button className="w-full">Upgrade to unlimited</Button>
+            </Link>
+          </div>
+        )}
         <div className="flex items-center gap-2">
           <UserButton />
           <Button variant={"ghost"}>Settings</Button>

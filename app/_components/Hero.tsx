@@ -1,12 +1,13 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { UserDetailContext } from "@/context/UserDetailContext";
 import { suggestions } from "@/lib/constant";
-import { SignInButton, useUser } from "@clerk/nextjs";
+import { SignInButton, useAuth, useUser } from "@clerk/nextjs";
 import axios from "axios";
 import { ArrowUp, ImagePlus, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useContext, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
@@ -20,8 +21,18 @@ const Hero = () => {
   const { user } = useUser();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const { userDetail, setUserDetail } = useContext(UserDetailContext);
+
+  const { has } = useAuth();
+
+  const hasUnlimitedAccess = has && has({ plan: "unlimited" });
 
   const createNewProject = async () => {
+    if (!hasUnlimitedAccess && userDetail?.credits! <= 0) {
+      toast.error("You have no credits left. Please upgrade your plan.");
+      return;
+    }
+
     const projectId = uuidv4();
     const frameId = generateRandomFrameNumber();
     const messages = [
@@ -36,6 +47,7 @@ const Hero = () => {
         projectId,
         frameId,
         messages,
+        credits: userDetail?.credits,
       });
 
       console.log(result.data);
@@ -43,6 +55,7 @@ const Hero = () => {
 
       // navigate to playground
       router.push(`/playground/${projectId}?frameId=${frameId}`);
+      setUserDetail((prev: any) => ({ ...prev, credits: prev.credits - 1 }));
     } catch (error) {
       toast.error("Internal server error");
       console.error(error);

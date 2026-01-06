@@ -24,9 +24,9 @@ const Header = async () => {
       {/* menu options */}
       <div className="flex items-center gap-3">
         {menuOptions.map((item) => (
-          <Button key={item.name} variant={"ghost"}>
-            {item.name}
-          </Button>
+          <Link key={item.name} href={item.path}>
+            <Button variant={"ghost"}>{item.name}</Button>
+          </Link>
         ))}
       </div>
 
