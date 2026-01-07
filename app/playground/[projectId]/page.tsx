@@ -13,7 +13,7 @@ const PlayGround = () => {
   const { projectId } = useParams();
   const params = useSearchParams();
   const frameId = params.get("frameId");
-  const [frameDetail, setFrameDetail] = useState<Frame>();
+  // const [frameDetail, setFrameDetail] = useState<Frame>();
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Messages[]>([]);
   const [generatedCode, setGeneratedCode] = useState<any>();
@@ -35,7 +35,7 @@ const PlayGround = () => {
     const result = await axios.get(
       `/api/frames?frameId=${frameId}&projectId=${projectId}`
     );
-    setFrameDetail(result.data);
+    // setFrameDetail(result.data);
 
     const designCode = result.data?.designCode;
     const index = designCode?.indexOf("```html") + 7;
