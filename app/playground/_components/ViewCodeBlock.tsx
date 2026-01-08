@@ -33,7 +33,7 @@ const ViewCodeBlock = ({ code }: { code: string }) => {
               <Copy />
             </Button>
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription asChild>
             <SyntaxHighlighter
               style={docco}
               // showLineNumbers={true}

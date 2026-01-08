@@ -13,10 +13,9 @@ const PlayGround = () => {
   const { projectId } = useParams();
   const params = useSearchParams();
   const frameId = params.get("frameId");
-  const [frameDetail, setFrameDetail] = useState<Frame>();
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Messages[]>([]);
-  const [generatedCode, setGeneratedCode] = useState<any>();
+  const [generatedCode, setGeneratedCode] = useState<string>("");
 
   useEffect(() => {
     frameId && getFrameDetails();
@@ -35,25 +34,26 @@ const PlayGround = () => {
     const result = await axios.get(
       `/api/frames?frameId=${frameId}&projectId=${projectId}`
     );
-    setFrameDetail(result.data);
 
-    const designCode = result.data?.designCode;
-    const index = designCode?.indexOf("```html") + 7;
-    const formattedCode = designCode?.slice(index);
-    setGeneratedCode(formattedCode);
+    // Load the saved design code directly - prepareIframeContent handles sanitization
+    const designCode = result.data?.designCode || "";
+    setGeneratedCode(designCode);
 
     if (result.data?.chatMessages?.length === 1) {
       const userMsg = result.data?.chatMessages[0]?.content;
       sendMessage(userMsg);
     } else {
-      setMessages(result.data?.chatMessages);
+      setMessages(result.data?.chatMessages || []);
     }
   };
 
   const sendMessage = async (userInput: string) => {
     setLoading(true);
-    // add user message to chat
+    // Add user message to chat
     setMessages((prev) => [...prev, { role: "user", content: userInput }]);
+
+    // Reset generated code for new generation
+    setGeneratedCode("");
 
     const result = await fetch("/api/ai-model", {
       method: "POST",
@@ -78,20 +78,20 @@ const PlayGround = () => {
       const chunk = decoder.decode(value, { stream: true });
       aiResponse += chunk;
 
-      //check if response is sending code
+      // Check if response is sending code
       if (!isCode && aiResponse.includes("```html")) {
         isCode = true;
         const index = aiResponse.indexOf("```html") + 7;
         const initialCodeChunk = aiResponse.slice(index);
-
-        setGeneratedCode((prev: any) => prev + initialCodeChunk);
+        setGeneratedCode(initialCodeChunk);
       } else if (isCode) {
-        setGeneratedCode((prev: any) => prev + chunk);
+        setGeneratedCode((prev) => prev + chunk);
       }
     }
 
     await saveGeneratedCode(aiResponse);
-    // after streaming ends
+
+    // After streaming ends
     if (!isCode) {
       setMessages((prev) => [
         ...prev,
@@ -111,10 +111,10 @@ const PlayGround = () => {
     if (messages?.length > 0 && !loading) {
       saveMessages();
     }
-  }, [messages]);
+  }, [messages, loading]);
 
   const saveMessages = async () => {
-    const result = await axios.put("/api/chats", { messages, frameId });
+    await axios.put("/api/chats", { messages, frameId });
   };
 
   return (
@@ -122,15 +122,15 @@ const PlayGround = () => {
       <PlaygroundHeader />
 
       <div className="flex">
-        {/* chat section  */}
+        {/* Chat section */}
         <ChatSection
           messages={messages ?? []}
           loading={loading}
           onSend={(input: string) => sendMessage(input)}
         />
 
-        {/* website desgin  */}
-        <WebsiteDesign generatedCode={generatedCode?.replace("```html", "")} />
+        {/* Website design - pass raw code, prepareIframeContent handles sanitization */}
+        <WebsiteDesign generatedCode={generatedCode} />
       </div>
     </div>
   );
