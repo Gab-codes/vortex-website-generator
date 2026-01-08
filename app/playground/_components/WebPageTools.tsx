@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { HTML_CODE } from "@/lib/constant";
 import { cn } from "@/lib/utils";
 import {
   Download,
@@ -10,50 +9,22 @@ import {
   TabletSmartphone,
 } from "lucide-react";
 import ViewCodeBlock from "./ViewCodeBlock";
-import { useEffect, useState } from "react";
 
 type Props = {
   selectedScreenSize: string;
   setSelectedScreenSize: (screenSize: string) => void;
-  generatedCode: string;
+  currentHtml: string;
+  onViewInNewTab: () => void;
+  onDownload: () => void;
 };
 
 const WebPageTools = ({
   selectedScreenSize,
   setSelectedScreenSize,
-  generatedCode,
+  currentHtml,
+  onViewInNewTab,
+  onDownload,
 }: Props) => {
-  const [finalCode, setFinalCode] = useState("");
-
-  useEffect(() => {
-    const cleanCode = (
-      HTML_CODE.replace("{generatedCode}", generatedCode) || ""
-    )
-      .replaceAll("```html", "")
-      .replace("```", "")
-      .replaceAll("html", "");
-
-    setFinalCode(cleanCode);
-  }, [generatedCode]);
-  const viewInNewTab = () => {
-    if (!finalCode) return;
-
-    const blob = new Blob([finalCode], { type: "text/html" });
-    const url = URL.createObjectURL(blob);
-    window.open(url, "_blank");
-  };
-
-  const downloadCode = () => {
-    const blob = new Blob([finalCode], { type: "text/html" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "index.html";
-    link.click();
-
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="p-2 shadow rounded-xl flex justify-between items-center w-full">
       <div className="flex gap-2">
@@ -77,11 +48,11 @@ const WebPageTools = ({
         </Button>
       </div>
       <div className="flex gap-2">
-        <Button variant={"outline"} onClick={() => viewInNewTab()}>
+        <Button variant={"outline"} onClick={onViewInNewTab}>
           View <SquareArrowOutUpRightIcon />
         </Button>
-        <ViewCodeBlock code={finalCode} />
-        <Button onClick={downloadCode}>
+        <ViewCodeBlock code={currentHtml} />
+        <Button onClick={onDownload}>
           Download <Download />
         </Button>
       </div>

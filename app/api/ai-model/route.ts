@@ -1,95 +1,55 @@
-import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
+import { GoogleGenAI } from "@google/genai";
 
 export async function POST(req: NextRequest) {
   try {
     const { messages } = await req.json();
 
-    const response = await axios.post(
-      "https://openrouter.ai/api/v1/chat/completions",
-      {
-        model: "google/gemini-2.0-flash-exp:free",
-        stream: true,
-        messages,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL,
-          "X-Title": "My App",
-        },
-        responseType: "stream",
-      }
-    );
+    const apiKey = process.env.GEMINI_API_KEY;
 
-    if (response.status !== 200) {
-      return NextResponse.json(
-        { error: "Upstream error", details: response.data },
-        { status: response.status }
-      );
-    }
+    const genAI = new GoogleGenAI({
+      apiKey,
+    });
 
-    const stream = response.data;
+    const contents = messages.map((m: any) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    }));
+    const result = genAI.models.generateContentStream({
+      model: "gemini-2.5-flash",
+      contents,
+    });
+
     const encoder = new TextEncoder();
 
-    let closed = false;
-
-    const readable = new ReadableStream({
+    const stream = new ReadableStream({
       async start(controller) {
-        stream.on("data", (chunk: any) => {
-          const payloads = chunk.toString().split("\n\n");
-
-          for (const payload of payloads) {
-            if (payload.includes("[DONE]")) {
-              if (!closed) {
-                closed = true;
-                controller.close();
-              }
-              return;
-            }
-
-            if (payload.startsWith("data: ")) {
-              try {
-                const data = JSON.parse(payload.replace("data: ", ""));
-                const text = data.choices?.[0]?.delta?.content;
-
-                if (text) controller.enqueue(encoder.encode(text));
-              } catch (error) {
-                console.error(error);
-              }
-            }
+        try {
+          const asyncGen = await result;
+          for await (const chunk of asyncGen) {
+            const text = chunk?.text?.trim();
+            if (text) controller.enqueue(encoder.encode(text));
           }
-        });
 
-        stream.on("end", () => {
-          if (!closed) {
-            closed = true;
-            controller.close();
-          }
-        });
-
-        stream.on("error", (error: any) => {
-          console.error("stream error:", error);
-          if (!closed) controller.error(error);
-        });
+          controller.close();
+        } catch (err) {
+          console.error("stream error:", err);
+          controller.error(err);
+        }
       },
     });
 
-    return new NextResponse(readable, {
+    return new NextResponse(stream, {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
-        "Transfer-Encoding": "chunked",
       },
     });
   } catch (error: any) {
-    console.error("API error:", error?.response?.data);
+    console.error("Gemini API error:", error);
 
     return NextResponse.json(
-      {
-        error: error?.response?.data?.error?.message || "API request failed",
-      },
-      { status: error?.response?.status || 500 }
+      { error: error?.message || "Request failed" },
+      { status: 500 }
     );
   }
 }

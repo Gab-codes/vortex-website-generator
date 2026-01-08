@@ -1,13 +1,36 @@
-import { useContext, useEffect, useRef, useState } from "react";
+"use client";
+
+import { useContext, useEffect, useRef, useState, useCallback } from "react";
 import WebPageTools from "./WebPageTools";
 import { cn } from "@/lib/utils";
-import { HTML_CODE } from "@/lib/constant";
+import { prepareIframeContent } from "@/lib/prepareIframeContent";
 import ElementSettings from "./ElementSettings";
 import ImageSettings from "./ImageSettings";
 import { OnSaveContext } from "@/context/OnSaveContext";
 import axios from "axios";
 import { toast } from "sonner";
 import { useParams, useSearchParams } from "next/navigation";
+
+// Type for element info received from iframe
+export type SelectedElementInfo = {
+  tagName: string;
+  path: string;
+  innerText: string;
+  innerHTML: string;
+  src: string | null;
+  alt: string | null;
+  className: string;
+  computedStyle: {
+    fontSize: string;
+    color: string;
+    backgroundColor: string;
+    textAlign: string;
+    padding: string;
+    margin: string;
+    borderRadius: string;
+  };
+};
+
 type Props = {
   generatedCode: string;
 };
@@ -16,144 +39,161 @@ function WebsiteDesign({ generatedCode }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [selectedScreenSize, setSelectedScreenSize] = useState("web");
   const { onSaveData, setOnSaveData } = useContext(OnSaveContext);
-  const [selectedElement, setSelectedElement] = useState<HTMLElement | null>(
-    null
-  );
+  const [selectedElement, setSelectedElement] =
+    useState<SelectedElementInfo | null>(null);
   const { projectId } = useParams();
   const params = useSearchParams();
   const frameId = params.get("frameId");
 
-  // Initialize iframe shell once
+  // Track the current HTML content (for view in new tab / download)
+  const [currentHtml, setCurrentHtml] = useState<string>("");
+  const pendingActionRef = useRef<"save" | "view" | "download" | null>(null);
 
+  // Send command to iframe
+  const sendToIframe = useCallback((message: Record<string, unknown>) => {
+    if (iframeRef.current?.contentWindow) {
+      iframeRef.current.contentWindow.postMessage(message, "*");
+    }
+  }, []);
+
+  // Handle messages from iframe
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      const { type } = event.data || {};
+
+      if (type === "ELEMENT_SELECTED") {
+        setSelectedElement(event.data as SelectedElementInfo);
+      }
+
+      if (type === "ELEMENT_DESELECTED") {
+        setSelectedElement(null);
+      }
+
+      if (type === "HTML_CONTENT") {
+        const html = event.data.html;
+        setCurrentHtml(html);
+
+        // Handle the pending action
+        if (pendingActionRef.current === "save") {
+          saveHtmlToServer(html);
+        } else if (pendingActionRef.current === "view") {
+          openInNewTab(html);
+        } else if (pendingActionRef.current === "download") {
+          downloadHtml(html);
+        }
+        pendingActionRef.current = null;
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, []);
+
+  // Update iframe content when generated code changes
   useEffect(() => {
     if (!iframeRef.current) return;
-    const doc = iframeRef.current.contentDocument;
-    if (!doc) return;
 
-    doc.open();
-    doc.write(HTML_CODE);
-    // iframeRef.current.srcdoc = HTML_CODE;
-    doc.close();
+    const content = prepareIframeContent(generatedCode);
+    iframeRef.current.srcdoc = content;
+    setCurrentHtml(content); // Initialize currentHtml with prepared content
 
-    let hoverEl: HTMLElement | null = null;
-    let selectedEl: HTMLElement | null = null;
-
-    const handleMouseOver = (e: MouseEvent) => {
-      if (selectedEl) return;
-      const target = e.target as HTMLElement;
-      if (hoverEl && hoverEl !== target) {
-        hoverEl.style.outline = "";
-      }
-      hoverEl = target;
-      hoverEl.style.outline = "2px dotted blue";
-    };
-
-    const handleMouseOut = (e: MouseEvent) => {
-      if (selectedEl) return;
-      if (hoverEl) {
-        hoverEl.style.outline = "";
-        hoverEl = null;
-      }
-    };
-
-    const handleClick = (e: MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const target = e.target as HTMLElement;
-
-      if (selectedEl && selectedEl !== target) {
-        selectedEl.style.outline = "";
-        selectedEl.removeAttribute("contenteditable");
-      }
-
-      selectedEl = target;
-      selectedEl.style.outline = "2px solid red";
-      selectedEl.setAttribute("contenteditable", "true");
-      selectedEl.focus();
-      console.log("Selected element:", selectedEl);
-      setSelectedElement(selectedEl);
-    };
-
-    const handleBlur = () => {
-      if (selectedEl) {
-        console.log("Final edited element:", selectedEl.outerHTML);
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && selectedEl) {
-        selectedEl.style.outline = "";
-        selectedEl.removeAttribute("contenteditable");
-        selectedEl.removeEventListener("blur", handleBlur);
-        selectedEl = null;
-      }
-    };
-
-    doc.body?.addEventListener("mouseover", handleMouseOver);
-    doc.body?.addEventListener("mouseout", handleMouseOut);
-    doc.body?.addEventListener("click", handleClick);
-    doc?.addEventListener("keydown", handleKeyDown);
-
-    // Cleanup on unmount
-    return () => {
-      doc.body?.removeEventListener("mouseover", handleMouseOver);
-      doc.body?.removeEventListener("mouseout", handleMouseOut);
-      doc.body?.removeEventListener("click", handleClick);
-      doc?.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
-  // Update only the body content when AI code changes
-  useEffect(() => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-
-    const doc = iframe.contentDocument;
-    if (!doc) return;
-
-    const root = doc.getElementById("root");
-    if (!root) return;
-
-    root.innerHTML =
-      generatedCode
-        ?.replaceAll("```html", "")
-        .replaceAll("```", "")
-        .replace("html", "") ?? "";
+    // Clear selection when code changes
+    setSelectedElement(null);
   }, [generatedCode]);
 
+  // Handle save trigger from context
   useEffect(() => {
-    onSaveData && onSaveCode();
-  }, [onSaveData]);
+    if (onSaveData) {
+      pendingActionRef.current = "save";
+      sendToIframe({ type: "GET_HTML" });
+    }
+  }, [onSaveData, sendToIframe]);
 
-  const onSaveCode = async () => {
-    if (iframeRef.current) {
-      try {
-        const iframeDoc =
-          iframeRef.current.contentDocument ||
-          iframeRef.current.contentWindow?.document;
-        if (iframeDoc) {
-          const cloneDoc = iframeDoc.documentElement.cloneNode(
-            true
-          ) as HTMLElement;
-          // remove all outlines
-          const AllElements = cloneDoc.querySelectorAll<HTMLElement>("*");
-          AllElements.forEach((el) => {
-            el.style.outline = "";
-            el.style.cursor = "";
-          });
-
-          const html = cloneDoc.outerHTML;
-          await axios.put("/api/frames", {
-            designCode: html,
-            frameId,
-            projectId,
-          });
-          toast.success("Changes Saved!");
-        }
-      } catch (e) {
-        console.log(e);
-      }
+  const saveHtmlToServer = async (html: string) => {
+    try {
+      await axios.put("/api/frames", {
+        designCode: html,
+        frameId,
+        projectId,
+      });
+      toast.success("Changes Saved!");
+    } catch (e) {
+      console.error("Save failed:", e);
+      toast.error("Failed to save changes");
     }
   };
+
+  const openInNewTab = (html: string) => {
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank");
+  };
+
+  const downloadHtml = (html: string) => {
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "index.html";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Request current HTML from iframe for view/download
+  const requestCurrentHtml = useCallback(
+    (action: "view" | "download") => {
+      pendingActionRef.current = action;
+      sendToIframe({ type: "GET_HTML" });
+    },
+    [sendToIframe]
+  );
+
+  // Functions to send style/attribute changes to iframe
+  const applyStyle = useCallback(
+    (property: string, value: string) => {
+      if (selectedElement?.path) {
+        sendToIframe({
+          type: "APPLY_STYLE",
+          path: selectedElement.path,
+          property,
+          value,
+        });
+      }
+    },
+    [selectedElement?.path, sendToIframe]
+  );
+
+  const setAttribute = useCallback(
+    (property: string, value: string) => {
+      if (selectedElement?.path) {
+        sendToIframe({
+          type: "SET_ATTRIBUTE",
+          path: selectedElement.path,
+          property,
+          value,
+        });
+      }
+    },
+    [selectedElement?.path, sendToIframe]
+  );
+
+  const setClassName = useCallback(
+    (value: string) => {
+      if (selectedElement?.path) {
+        sendToIframe({
+          type: "SET_CLASS",
+          path: selectedElement.path,
+          value,
+        });
+      }
+    },
+    [selectedElement?.path, sendToIframe]
+  );
+
+  const clearSelection = useCallback(() => {
+    sendToIframe({ type: "DESELECT" });
+    setSelectedElement(null);
+  }, [sendToIframe]);
 
   return (
     <div className="flex gap-2 w-full">
@@ -168,20 +208,27 @@ function WebsiteDesign({ generatedCode }: Props) {
         />
 
         <WebPageTools
-          {...{ selectedScreenSize, setSelectedScreenSize, generatedCode }}
+          selectedScreenSize={selectedScreenSize}
+          setSelectedScreenSize={setSelectedScreenSize}
+          currentHtml={currentHtml}
+          onViewInNewTab={() => requestCurrentHtml("view")}
+          onDownload={() => requestCurrentHtml("download")}
         />
       </div>
 
       {/* settings section  */}
       {selectedElement?.tagName === "IMG" ? (
-        //@ts-ignore
-        <ImageSettings selectedEl={selectedElement} />
+        <ImageSettings
+          elementInfo={selectedElement}
+          setAttribute={setAttribute}
+          applyStyle={applyStyle}
+        />
       ) : selectedElement ? (
         <ElementSettings
-          {...{
-            selectedElement,
-            clearSelection: () => setSelectedElement(null),
-          }}
+          elementInfo={selectedElement}
+          applyStyle={applyStyle}
+          setClassName={setClassName}
+          clearSelection={clearSelection}
         />
       ) : null}
     </div>

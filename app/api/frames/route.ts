@@ -40,7 +40,7 @@ export async function PUT(req: NextRequest) {
   try {
     const { designCode, frameId, projectId } = await req.json();
 
-    const result = await db
+    await db
       .update(frameTable)
       .set({ designCode })
       .where(
