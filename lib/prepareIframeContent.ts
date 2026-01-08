@@ -8,11 +8,11 @@ import { getInspectorScript } from "./inspector-script";
 export function prepareIframeContent(code: string): string {
   if (!code) return getEmptyTemplate();
 
-  // Clean code fence markers
+  // Clean code fence markers - be careful not to remove 'html' from tags like <html>
   let cleaned = code
-    .replace(/```html/gi, "")
-    .replace(/```/g, "")
-    .replace(/^html\s*/i, "")
+    .replace(/```html\s*/gi, "") // Remove ```html (with optional whitespace)
+    .replace(/```\s*/g, "") // Remove closing ```
+    .replace(/^html\s*(?=\n|$)/im, "") // Remove standalone 'html' word only at line start
     .trim();
 
   if (!cleaned) return getEmptyTemplate();

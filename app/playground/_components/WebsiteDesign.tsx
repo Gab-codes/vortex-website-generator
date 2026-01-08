@@ -45,6 +45,10 @@ function WebsiteDesign({ generatedCode }: Props) {
   const params = useSearchParams();
   const frameId = params.get("frameId");
 
+  // Track the current HTML content (for view in new tab / download)
+  const [currentHtml, setCurrentHtml] = useState<string>("");
+  const pendingActionRef = useRef<"save" | "view" | "download" | null>(null);
+
   // Send command to iframe
   const sendToIframe = useCallback((message: Record<string, unknown>) => {
     if (iframeRef.current?.contentWindow) {
@@ -66,8 +70,18 @@ function WebsiteDesign({ generatedCode }: Props) {
       }
 
       if (type === "HTML_CONTENT") {
-        // Handle save response
-        saveHtmlToServer(event.data.html);
+        const html = event.data.html;
+        setCurrentHtml(html);
+
+        // Handle the pending action
+        if (pendingActionRef.current === "save") {
+          saveHtmlToServer(html);
+        } else if (pendingActionRef.current === "view") {
+          openInNewTab(html);
+        } else if (pendingActionRef.current === "download") {
+          downloadHtml(html);
+        }
+        pendingActionRef.current = null;
       }
     };
 
@@ -81,6 +95,7 @@ function WebsiteDesign({ generatedCode }: Props) {
 
     const content = prepareIframeContent(generatedCode);
     iframeRef.current.srcdoc = content;
+    setCurrentHtml(content); // Initialize currentHtml with prepared content
 
     // Clear selection when code changes
     setSelectedElement(null);
@@ -89,7 +104,7 @@ function WebsiteDesign({ generatedCode }: Props) {
   // Handle save trigger from context
   useEffect(() => {
     if (onSaveData) {
-      // Request HTML from iframe
+      pendingActionRef.current = "save";
       sendToIframe({ type: "GET_HTML" });
     }
   }, [onSaveData, sendToIframe]);
@@ -107,6 +122,31 @@ function WebsiteDesign({ generatedCode }: Props) {
       toast.error("Failed to save changes");
     }
   };
+
+  const openInNewTab = (html: string) => {
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank");
+  };
+
+  const downloadHtml = (html: string) => {
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "index.html";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Request current HTML from iframe for view/download
+  const requestCurrentHtml = useCallback(
+    (action: "view" | "download") => {
+      pendingActionRef.current = action;
+      sendToIframe({ type: "GET_HTML" });
+    },
+    [sendToIframe]
+  );
 
   // Functions to send style/attribute changes to iframe
   const applyStyle = useCallback(
@@ -168,7 +208,11 @@ function WebsiteDesign({ generatedCode }: Props) {
         />
 
         <WebPageTools
-          {...{ selectedScreenSize, setSelectedScreenSize, generatedCode }}
+          selectedScreenSize={selectedScreenSize}
+          setSelectedScreenSize={setSelectedScreenSize}
+          currentHtml={currentHtml}
+          onViewInNewTab={() => requestCurrentHtml("view")}
+          onDownload={() => requestCurrentHtml("download")}
         />
       </div>
 
