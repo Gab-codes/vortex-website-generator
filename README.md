@@ -90,10 +90,9 @@ Note: `.env*` is in `.gitignore` by default.
 
 ---
 
-## License & contact
+## contact
 
-Add your project's license and preferred contact information here.
+- **Email**: dayotoru@gmail.com
+- **Portfolio**: https://torutgabriel.site
 
 ---
-
-If you'd like, I can add a short Troubleshooting/FAQ section or expand the Environment Variables section with setup examples (Clerk, Neon, ImageKit).
