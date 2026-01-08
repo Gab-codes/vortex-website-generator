@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Website Generator
 
-## Getting Started
+A Next.js app for building and exporting webpages with an interactive playground, authentication, and AI-assisted content tools.
 
-First, run the development server:
+---
+
+## Key features ✅
+
+- Interactive **Playground** for designing pages and editing element settings
+- Prebuilt UI components (Tailwind + Radix) and a responsive layout system
+- **Clerk** authentication and serverless DB with **Drizzle** + Neon
+- AI model integration for content generation (requires `OPENROUTER_API_KEY`)
+- Image uploads and handling via **ImageKit**
+
+---
+
+## Quick start 🔧
+
+**Prerequisites**:
+
+- Node 18+ and npm/yarn/pnpm
+- Create a `.env` file with the required environment variables (see below)
+
+Install and run locally:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # local dev server (http://localhost:3000)
+npm run build      # production build
+npm start          # start production server
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables ⚠️
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create a `.env` (or `.env.local`) with the following (examples):
 
-## Learn More
+- `DATABASE_URL` — your Neon/Postgres connection string
+- `OPENROUTER_API_KEY` — AI provider key
+- `NEXT_PUBLIC_APP_URL` — e.g. `http://localhost:3000`
+- `NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY`
+- `NEXT_PUBLIC_IMAGEKIT_PRIVATE_KEY`
+- `NEXT_PUBLIC_IMAGEKIT_URL`
+- Clerk-related keys (see Clerk docs)
 
-To learn more about Next.js, take a look at the following resources:
+> Files referencing env variables include `drizzle.config.ts`, `app/api/ai-model/route.ts`, and `app/playground/_components/ImageSettings.tsx`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Note: `.env*` is in `.gitignore` by default.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Project structure 🔎
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `app/` — Next.js App Router pages and routes (playground, auth, api)
+- `components/` — UI primitives (Tailwind + Radix)
+- `app/playground/` — editor and design tools for page generation
+- `app/api/` — serverless API routes (AI, chats, projects, users, frames)
+- `config/`, `lib/`, `hooks/` — infra and utilities
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Tech stack & tooling 💡
+
+- **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**
+- **Drizzle ORM** + **Neon** for DB
+- **Clerk** for auth, **ImageKit** for images, **OpenRouter** for AI
+
+---
+
+## Scripts (from `package.json`) 🔧
+
+```json
+{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  }
+}
+```
+
+---
+
+## Contributing 🤝
+
+1. Fork the repo
+2. Create a feature branch
+3. Open a PR with a clear description and screenshots
+
+---
+
+## License & contact
+
+Add your project's license and preferred contact information here.
+
+---
+
+If you'd like, I can add a short Troubleshooting/FAQ section or expand the Environment Variables section with setup examples (Clerk, Neon, ImageKit).
