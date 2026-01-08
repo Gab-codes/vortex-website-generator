@@ -7,7 +7,7 @@ A Next.js app for building and exporting webpages with an interactive playground
 ## Key features ✅
 
 - Interactive **Playground** for designing pages and editing element settings
-- Prebuilt UI components (Tailwind + Radix) and a responsive layout system
+- Prebuilt UI components (Tailwind + Shadcn) and a responsive layout system
 - **Clerk** authentication and serverless DB with **Drizzle** + Neon
 - AI model integration for content generation (requires `OPENROUTER_API_KEY`)
 - Image uploads and handling via **ImageKit**
