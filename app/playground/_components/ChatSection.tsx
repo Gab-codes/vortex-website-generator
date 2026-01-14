@@ -21,9 +21,9 @@ const ChatSection = ({ messages, onSend, loading }: Props) => {
   };
 
   return (
-    <div className="w-96 shadow h-[90vh] p-4 flex flex-col">
+    <div className="w-96 shadow max-h-[(calc(100vh-3.5rem)] p-4 flex flex-col">
       {/* message section  */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 flex flex-col">
+      <div className="overflow-y-auto p-4 space-y-3 max-h-[74vh] flex flex-col">
         {messages?.length === 0 ? (
           <p className="text-center text-gray-400">No messages found</p>
         ) : (
@@ -55,12 +55,18 @@ const ChatSection = ({ messages, onSend, loading }: Props) => {
       </div>
 
       {/* footer input  */}
-      <div className="p-3 border-t flex items-center gap-2">
+      <div className="p-2 border-t flex items-center gap-2">
         <textarea
           placeholder="Describe your website design idea"
-          className="flex-1 resize-none border rounded-lg px-3 py-2 focus:outline-none focus:ring-2"
+          className=" resize-none border rounded-lg px-3 py-2 focus:outline-none focus:ring-2"
           onChange={(e) => setInput(e.target.value)}
           value={input}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              handleSend();
+            }
+          }}
         />
         <Button onClick={handleSend}>
           <ArrowUp />

@@ -7,9 +7,9 @@ A Next.js app for building and exporting webpages with an interactive playground
 ## Key features ✅
 
 - Interactive **Playground** for designing pages and editing element settings
-- Prebuilt UI components (Tailwind + Radix) and a responsive layout system
+- Prebuilt UI components (Tailwind + Shadcn) and a responsive layout system
 - **Clerk** authentication and serverless DB with **Drizzle** + Neon
-- AI model integration for content generation (requires `OPENROUTER_API_KEY`)
+- AI model integration for content generation (requires `Gemini API key`)
 - Image uploads and handling via **ImageKit**
 
 ---
@@ -90,10 +90,9 @@ Note: `.env*` is in `.gitignore` by default.
 
 ---
 
-## License & contact
+## contact
 
-Add your project's license and preferred contact information here.
+- **Email**: dayotoru@gmail.com
+- **Portfolio**: https://torutgabriel.site
 
 ---
-
-If you'd like, I can add a short Troubleshooting/FAQ section or expand the Environment Variables section with setup examples (Clerk, Neon, ImageKit).

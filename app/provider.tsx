@@ -9,6 +9,7 @@ const Provider = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   const { user } = useUser();
   const [userDetail, setUserDetail] = useState<any>(null);
   const [onSaveData, setOnSaveData] = useState<any>(null);
+  const [saveLoading, setSaveLoading] = useState(false);
 
   useEffect(() => {
     user && createNewUser();
@@ -23,7 +24,9 @@ const Provider = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   return (
     <div>
       <UserDetailContext.Provider value={{ userDetail, setUserDetail }}>
-        <OnSaveContext.Provider value={{ onSaveData, setOnSaveData }}>
+        <OnSaveContext.Provider
+          value={{ onSaveData, setOnSaveData, saveLoading, setSaveLoading }}
+        >
           {children}
         </OnSaveContext.Provider>
       </UserDetailContext.Provider>

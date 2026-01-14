@@ -38,7 +38,7 @@ type Props = {
 function WebsiteDesign({ generatedCode }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [selectedScreenSize, setSelectedScreenSize] = useState("web");
-  const { onSaveData, setOnSaveData } = useContext(OnSaveContext);
+  const { onSaveData, setSaveLoading } = useContext(OnSaveContext);
   const [selectedElement, setSelectedElement] =
     useState<SelectedElementInfo | null>(null);
   const { projectId } = useParams();
@@ -110,12 +110,14 @@ function WebsiteDesign({ generatedCode }: Props) {
   }, [onSaveData, sendToIframe]);
 
   const saveHtmlToServer = async (html: string) => {
+    setSaveLoading(true);
     try {
       await axios.put("/api/frames", {
         designCode: html,
         frameId,
         projectId,
       });
+      setSaveLoading(false);
       toast.success("Changes Saved!");
     } catch (e) {
       console.error("Save failed:", e);
