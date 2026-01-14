@@ -118,10 +118,10 @@ const PlayGround = () => {
   };
 
   return (
-    <div>
+    <div className="max-h-screen overflow-hidden">
       <PlaygroundHeader />
 
-      <div className="flex">
+      <div className="flex h-[(calc(100vh-3.5rem)]">
         {/* Chat section */}
         <ChatSection
           messages={messages ?? []}
@@ -129,7 +129,7 @@ const PlayGround = () => {
           onSend={(input: string) => sendMessage(input)}
         />
 
-        {/* Website design - pass raw code, prepareIframeContent handles sanitization */}
+        {/* Website design - i pass raw code, and prepareIframeContent handles sanitization */}
         <WebsiteDesign generatedCode={generatedCode} />
       </div>
     </div>

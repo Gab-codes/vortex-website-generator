@@ -4,7 +4,9 @@ import Hero from "../_components/Hero";
 const Workspace = () => {
   return (
     <div className="max-lg:px-4">
-      <Hero />
+      <div className="max-md:mt-20">
+        <Hero />
+      </div>
     </div>
   );
 };

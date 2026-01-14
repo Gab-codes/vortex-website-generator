@@ -9,7 +9,7 @@ A Next.js app for building and exporting webpages with an interactive playground
 - Interactive **Playground** for designing pages and editing element settings
 - Prebuilt UI components (Tailwind + Shadcn) and a responsive layout system
 - **Clerk** authentication and serverless DB with **Drizzle** + Neon
-- AI model integration for content generation (requires `OPENROUTER_API_KEY`)
+- AI model integration for content generation (requires `Gemini API key`)
 - Image uploads and handling via **ImageKit**
 
 ---
