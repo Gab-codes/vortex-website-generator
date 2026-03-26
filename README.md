@@ -7,11 +7,11 @@ A Next.js app for building and exporting webpages with an interactive playground
 ## Preview
 
 <p align="center">
-  <a href="./public/desktop-preview1.png">
-    <img src="./public/desktop-preview1.png" width="32%" />
-  </a>
   <a href="./public/desktop-preview2.png">
     <img src="./public/desktop-preview2.png" width="32%" />
+  </a>
+  <a href="./public/desktop-preview1.png">
+    <img src="./public/desktop-preview1.png" width="32%" />
   </a>
   <a href="./public/desktop-preview3.png">
     <img src="./public/desktop-preview3.png" width="32%" />
@@ -51,7 +51,7 @@ npm start          # start production server
 Create a `.env` (or `.env.local`) with the following (examples):
 
 - `DATABASE_URL` — your Neon/Postgres connection string
-- `OPENROUTER_API_KEY` — AI provider key
+- `GEMINI_API_KEY` — AI provider key
 - `NEXT_PUBLIC_APP_URL` — e.g. `http://localhost:3000`
 - `NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY`
 - `NEXT_PUBLIC_IMAGEKIT_PRIVATE_KEY`
