@@ -1,8 +1,22 @@
 # Website Generator
 
-A Next.js app for building and exporting webpages with an interactive playground, authentication, and AI-assisted content tools.
+A Next.js app for building and exporting webpages with an interactive playground for real-time edit, protected authentication, and AI-assisted content tools.
 
 ---
+
+## Preview
+
+<p align="center">
+  <a href="./public/desktop-preview1.png">
+    <img src="./public/desktop-preview1.png" width="32%" />
+  </a>
+  <a href="./public/desktop-preview2.png">
+    <img src="./public/desktop-preview2.png" width="32%" />
+  </a>
+  <a href="./public/desktop-preview3.png">
+    <img src="./public/desktop-preview3.png" width="32%" />
+  </a>
+</p>
 
 ## Key features ✅
 
